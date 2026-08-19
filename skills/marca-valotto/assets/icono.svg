@@ -1,0 +1,21 @@
+<svg viewBox="0 0 240 210" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="depthGrad" x1="0" y1="40" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6FB6D9"/>
+      <stop offset="55%" stop-color="#2D6E8E"/>
+      <stop offset="100%" stop-color="#0B2C42"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M44 52
+           C 104 96, 16 142, 120 194
+           C 64 152, 76 94, 44 52 Z"
+        fill="url(#depthGrad)"/>
+
+  <path d="M196 52
+           C 136 96, 224 142, 120 194
+           C 176 152, 164 94, 196 52 Z"
+        fill="url(#depthGrad)"/>
+
+  <circle cx="120" cy="200" r="6" fill="#E2933B"/>
+</svg>

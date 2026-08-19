@@ -1,0 +1,34 @@
+<svg viewBox="0 0 240 290" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="depthGradDark" x1="0" y1="40" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B2C42"/>
+      <stop offset="45%" stop-color="#2D6E8E"/>
+      <stop offset="100%" stop-color="#8FC6E3"/>
+    </linearGradient>
+  </defs>
+
+  <!-- onda de superficie -->
+  <path d="M16 22 C 52 4, 86 36, 120 20 C 154 4, 188 36, 224 18"
+        fill="none" stroke="#2D6E8E" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+
+  <!-- pierna izquierda -->
+  <path d="M44 52
+           C 104 96, 16 142, 120 194
+           C 64 152, 76 94, 44 52 Z"
+        fill="url(#depthGradDark)"/>
+
+  <!-- pierna derecha -->
+  <path d="M196 52
+           C 136 96, 224 142, 120 194
+           C 176 152, 164 94, 196 52 Z"
+        fill="url(#depthGradDark)"/>
+
+  <!-- sonda: hilo continuo desde el vértice hasta el punto -->
+  <path d="M120 194
+           C 122 212, 124 236, 120 256
+           C 116 236, 118 212, 120 194 Z"
+        fill="#8FC6E3" opacity="0.9"/>
+
+  <!-- punto de calma / aire que llega al fondo -->
+  <circle cx="120" cy="260" r="7" fill="#E2933B"/>
+</svg>
