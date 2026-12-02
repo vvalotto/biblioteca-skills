@@ -1,52 +1,53 @@
 # CLAUDE.md
 
-Guidance for Claude Code (claude.ai/code) when working in this repository.
+Guía para Claude Code (claude.ai/code) al trabajar en este repositorio.
 
-## 1. What this repo is
+## 1. Qué es este repo
 
-`biblioteca-skills` (local folder: `skills-valotto`) is Víctor Valotto's personal archive of Claude
-skills — a **backup/versioning repo, not a runtime location**. Each folder under `skills/` is a
-complete skill, copied as-is from where it actually runs.
+`biblioteca-skills` (carpeta local: `skills-valotto`) es el archivo personal de skills de Claude de
+Víctor Valotto: un **repo de respaldo y versionado, no un lugar de ejecución**. Cada carpeta bajo
+`skills/` es una skill completa, copiada tal cual de donde corre.
 
-- This repo is never read by Claude at runtime. Changes made here take effect nowhere until they
-  are manually copied back to `~/.claude/skills/` or to the cloud skill.
-- The running copy (cloud or local) is the source of truth and is usually newer. Sync direction is
-  **environment → repo**.
-- 17 skills. Five also exist locally (`arquitectura-referencia`, `atributos-calidad`,
-  `elicitacion-rf`, `escritura-valotto`, `marca-valotto`); the other twelve live only in the cloud,
-  so this repo is their only versioned copy.
-- No build, lint or test tooling. It is Markdown plus a few standalone Python scripts, each run
-  manually per the usage documented in Spanish at the top of the script.
+- Claude nunca lee este repo en tiempo de ejecución. Los cambios hechos acá no tienen efecto en
+  ningún lado hasta que se copien manualmente a `~/.claude/skills/` o a la skill de la nube.
+- La copia en ejecución (nube o local) es la fuente de verdad y suele ser la más nueva. La
+  sincronización va en sentido **entorno → repo**.
+- 17 skills. Cinco existen además en local (`arquitectura-referencia`, `atributos-calidad`,
+  `elicitacion-rf`, `escritura-valotto`, `marca-valotto`); las otras doce viven solo en la nube,
+  así que este repo es su única copia versionada.
+- No hay herramientas de build, lint ni tests. Es Markdown más unos pocos scripts de Python
+  independientes, que se ejecutan a mano según el uso documentado en español al inicio de cada
+  script.
 
-## 2. Layout
+## 2. Estructura
 
 ```
 skills/
-└── <skill-name>/
-    ├── SKILL.md      ← always present: YAML frontmatter (name, description) + instructions
-    ├── README.md     ← human-readable summary (missing for the two newest skills)
-    ├── scripts/      ← standalone Python scripts the skill shells out to
-    ├── reference/    ← consulted material (some skills use `references/`; keep each skill's own name)
-    └── assets/       ← templates, fonts, images used to produce output
+└── <nombre-skill>/
+    ├── SKILL.md      ← siempre presente: frontmatter YAML (name, description) + instrucciones
+    ├── README.md     ← resumen para humanos (falta en las dos skills más nuevas)
+    ├── scripts/      ← scripts de Python independientes que la skill ejecuta
+    ├── reference/    ← material de consulta (algunas skills usan `references/`; respetar el nombre de cada una)
+    └── assets/       ← plantillas, fuentes, imágenes con las que se produce el resultado
 ```
 
-The frontmatter `description` is the text Claude matches to decide whether to activate the skill.
-It lists the trigger phrases (mostly Spanish) and the exact artifact produced. If you change a
-skill's purpose or output, update `description` too.
+La `description` del frontmatter es el texto con el que Claude decide si activa la skill. Lista las
+frases gatillo (mayormente en español) y el artefacto exacto que produce. Si cambiás el propósito o
+la salida de una skill, actualizá también la `description`.
 
-## 3. Skill catalog
+## 3. Catálogo de skills
 
-| Group | Skills |
+| Grupo | Skills |
 |---|---|
-| Software engineering / DDD | `elicitacion-rf` → `atributos-calidad` → `arquitectura-referencia` → `plan-cm` |
-| IEC 62304 configuration management | `contextualizacion-proyecto`, `iec62304-8-1-1-listado-items-configuracion`, `iec62304-8-1-2-inventario-soup`, `iec62304-8-1-3-linea-base-configuracion`, `gestion-cambios-iec62304-8-2`, `iec62304-salida-trazabilidad` |
-| Teaching / FIUNER | `despacho-hacienda`, `despacho-comision-ensenanza`, `cuestionario-multiple-choice` |
-| Personal content and brand | `escritura-valotto`, `marca-valotto`, `libro-solid-maquetacion` |
+| Ingeniería de software / DDD | `elicitacion-rf` → `atributos-calidad` → `arquitectura-referencia` → `plan-cm` |
+| IEC 62304 — gestión de configuración | `contextualizacion-proyecto`, `iec62304-8-1-1-listado-items-configuracion`, `iec62304-8-1-2-inventario-soup`, `iec62304-8-1-3-linea-base-configuracion`, `gestion-cambios-iec62304-8-2`, `iec62304-salida-trazabilidad` |
+| Docencia / FIUNER | `despacho-hacienda`, `despacho-comision-ensenanza`, `cuestionario-multiple-choice` |
+| Contenido y marca personal | `escritura-valotto`, `marca-valotto`, `libro-solid-maquetacion` |
 | Apnea | `vigilancia-cientifica-apnea` |
 
-Most skills are independent. Two groups have real coupling:
+La mayoría de las skills son independientes. Dos grupos tienen acoplamiento real:
 
-### IEC 62304 pipeline (PID 6266)
+### Pipeline IEC 62304 (PID 6266)
 
 ```
 contextualizacion-proyecto ──► contexto_<slug>.json
@@ -54,56 +55,61 @@ contextualizacion-proyecto ──► contexto_<slug>.json
         ┌─────────────────────────────┼──────────────────────────┐
         ▼                             ▼                          ▼
  8-1-1 listado IC            8-1-2 inventario SOUP      8-1-3 línea base
-        │  (+ gestion-cambios 8-2, orchestrates 5 sub-modules over Jira)
-        └──────────────► evidence envelope (generic table) ◄─────┘
+        │  (+ gestion-cambios 8-2, orquesta 5 submódulos sobre Jira)
+        └──────────────► sobre de evidencia (tabla genérica) ◄───┘
                                       ▼
                        iec62304-salida-trazabilidad
-                  (final .xlsx + chapter-8 traceability map)
+              (.xlsx final + mapa de trazabilidad del capítulo 8)
 ```
 
-1. `contextualizacion-proyecto` is the shared entry layer. It creates `contexto_<project-slug>.json`
-   (via `scripts/gestionar_contexto.py`), reproducing the 6 sections of the original PID 6266 form.
-2. Clause skills require an existing `contexto_*.json` (passed explicitly or found in the working
-   directory) and refuse to proceed while risk classification is "Aún no definida". Each produces an
-   evidence envelope; none renders the final artifact.
-3. `iec62304-salida-trazabilidad` is the only skill that turns envelopes into final artifacts and
-   updates the traceability map.
-4. `plan-cm` references the same pipeline from the Configuration Management Plan side.
-5. `gestion-cambios-iec62304-8-2` was the basis for a multi-agent redesign that lives outside this
-   repo, in `agentes-lab/02_proyectos/asistente_gestion_cambios/`.
+1. `contextualizacion-proyecto` es la capa de entrada compartida. Crea
+   `contexto_<slug-del-proyecto>.json` (con `scripts/gestionar_contexto.py`), reproduciendo las 6
+   secciones del formulario original del PID 6266.
+2. Las skills de cláusula exigen que ya exista un `contexto_*.json` (pasado explícitamente o
+   encontrado en el directorio de trabajo) y se niegan a avanzar mientras la clasificación de
+   riesgo sea "Aún no definida". Cada una produce un sobre de evidencia; ninguna genera el
+   artefacto final.
+3. `iec62304-salida-trazabilidad` es la única skill que convierte los sobres en artefactos finales
+   y actualiza el mapa de trazabilidad.
+4. `plan-cm` referencia ese mismo pipeline desde el lado del Plan de Gestión de Configuración.
+5. `gestion-cambios-iec62304-8-2` fue la base de un rediseño multi-agente que vive fuera de este
+   repo, en `agentes-lab/02_proyectos/asistente_gestion_cambios/`.
 
-**Before changing any skill in this chain, check whether the `contexto_*.json` format or the
-evidence-envelope shape changed** — the other skills depend on both.
+**Antes de modificar cualquier skill de esta cadena, verificá si cambió el formato de
+`contexto_*.json` o la forma del sobre de evidencia**: las demás skills dependen de ambos.
 
-### Brand coupling
+### Acoplamiento de marca
 
-`marca-valotto` and `libro-solid-maquetacion` share palette and typography. Check both when
-touching either. `escritura-valotto` v1.1 also incorporates the brand's antifragility logic, so a
-change to the brand concept in `marca-valotto` may require a matching change there.
+`marca-valotto` y `libro-solid-maquetacion` comparten paleta y tipografía. Revisá ambas cuando
+toques cualquiera de las dos. `escritura-valotto` v1.1 también incorpora la lógica de
+antifragilidad de la marca, así que un cambio en el concepto de marca de `marca-valotto` puede
+requerir un cambio equivalente ahí.
 
-## 4. Common tasks
+## 4. Tareas comunes
 
-**Sync a changed skill from the environment**
-1. Copy the whole skill folder over `skills/<name>/`, not only `SKILL.md` (scripts, references and
-   assets can change too).
-2. Compare before overwriting: `diff -r` or per-file hashes, so you know what actually changed.
-3. Update the skill's `README.md` and the row in the root `README.md` if its purpose or output
-   changed.
+**Sincronizar una skill que cambió en el entorno**
+1. Copiá la carpeta completa de la skill sobre `skills/<nombre>/`, no solo `SKILL.md` (los
+   scripts, referencias y assets también pueden cambiar).
+2. Compará antes de sobrescribir: `diff -r` o hashes por archivo, para saber qué cambió de verdad.
+3. Actualizá el `README.md` de la skill y la fila del `README.md` raíz si cambió su propósito o
+   su salida.
 
-**Add a new skill**
-1. Create `skills/<kebab-case-name>/SKILL.md` with frontmatter `name` and `description`.
-2. Add a `README.md` modelled on an existing one (see `skills/plan-cm/README.md`: when it
-   activates, inputs, outputs, relation to other skills, files).
-3. Add it to the root `README.md` (group table and status count) and to the catalog above.
+**Agregar una skill nueva**
+1. Creá `skills/<nombre-en-kebab-case>/SKILL.md` con `name` y `description` en el frontmatter.
+2. Agregá un `README.md` siguiendo el modelo de uno existente (ver `skills/plan-cm/README.md`:
+   cuándo se activa, entradas, salidas, relación con otras skills, archivos).
+3. Sumala al `README.md` raíz (tabla del grupo y conteo de estado) y al catálogo de arriba.
 
-**Verify the repo matches the environment**
-Hash every file under `skills/` (excluding `README.md` and `.DS_Store`) and compare against the
-installed skills. Expected differences: only the per-skill `README.md` files, which exist only here.
+**Verificar que el repo coincide con el entorno**
+Calculá el hash de cada archivo bajo `skills/` (excluyendo `README.md` y `.DS_Store`) y compará con
+las skills instaladas. Diferencias esperadas: solo los `README.md` por skill, que existen únicamente
+acá.
 
-## 5. Conventions
+## 5. Convenciones
 
-- Skill names: kebab-case. Content and trigger phrases: Spanish (rioplatense voseo).
-- Keep `SKILL.md` focused; push long material into `reference/` or `references/`.
-- Commit prefixes: `feat:` (new skill), `fix:`, `docs:`. Do not commit or push unless asked.
-- Never edit a skill here and assume it is live: say explicitly that it still needs to be copied
-  back to the running location.
+- Nombres de skills en kebab-case. Contenido y frases gatillo en español (voseo rioplatense).
+- Mantené `SKILL.md` enfocado; el material extenso va a `reference/` o `references/`.
+- Prefijos de commit: `feat:` (skill nueva), `fix:`, `docs:`. No hagas commit ni push si no te lo
+  piden.
+- Nunca des por hecho que una skill editada acá ya está en uso: aclará explícitamente que todavía
+  hay que copiarla de vuelta al lugar donde corre.
