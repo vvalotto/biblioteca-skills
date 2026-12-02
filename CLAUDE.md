@@ -1,73 +1,109 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for Claude Code (claude.ai/code) when working in this repository.
 
-## What this repo is
+## 1. What this repo is
 
-`skills-valotto` is Víctor Valotto's personal archive of Claude skills — a backup/versioning
-repo, not a runtime location. Each folder under `skills/` is a complete skill
-(`SKILL.md` + its `scripts/`, `reference/` and `assets/` if present), copied as-is from where
-it actually runs.
+`biblioteca-skills` (local folder: `skills-valotto`) is Víctor Valotto's personal archive of Claude
+skills — a **backup/versioning repo, not a runtime location**. Each folder under `skills/` is a
+complete skill, copied as-is from where it actually runs.
 
-Some skills exist only in the cloud (no persistent local file in `~/.claude/skills/`); for
-those, this repo is their *only* versioned copy. Five skills also exist locally
-(`arquitectura-referencia`, `atributos-calidad`, `elicitacion-rf`, `escritura-valotto`,
-`marca-valotto`) and are updated here by hand when they change elsewhere. This repo is never
-read by Claude Code at runtime — it is archival. Don't assume changes made here take effect
-anywhere until they're manually copied back to `~/.claude/skills/` or the cloud skill.
+- This repo is never read by Claude at runtime. Changes made here take effect nowhere until they
+  are manually copied back to `~/.claude/skills/` or to the cloud skill.
+- The running copy (cloud or local) is the source of truth and is usually newer. Sync direction is
+  **environment → repo**.
+- 17 skills. Five also exist locally (`arquitectura-referencia`, `atributos-calidad`,
+  `elicitacion-rf`, `escritura-valotto`, `marca-valotto`); the other twelve live only in the cloud,
+  so this repo is their only versioned copy.
+- No build, lint or test tooling. It is Markdown plus a few standalone Python scripts, each run
+  manually per the usage documented in Spanish at the top of the script.
 
-There is no build, lint, or test tooling in this repo — it's Markdown + a handful of
-standalone Python scripts, each invoked manually per its own docstring (`python3
-<script>.py --help`-style usage is documented at the top of each script, in Spanish).
-
-## Structure
+## 2. Layout
 
 ```
-skills-valotto/
-└── skills/
-    └── <skill-name>/
-        ├── SKILL.md      ← always present; YAML frontmatter (name, description) + instructions
-        ├── scripts/      ← standalone Python scripts the skill shells out to
-        ├── reference/    ← reference material the skill consults (schemas, glossaries, examples)
-        └── assets/       ← templates, fonts, images the skill produces output from
+skills/
+└── <skill-name>/
+    ├── SKILL.md      ← always present: YAML frontmatter (name, description) + instructions
+    ├── README.md     ← human-readable summary (missing for the two newest skills)
+    ├── scripts/      ← standalone Python scripts the skill shells out to
+    ├── reference/    ← consulted material (some skills use `references/`; keep each skill's own name)
+    └── assets/       ← templates, fonts, images used to produce output
 ```
 
-`SKILL.md` frontmatter `description` is the activation trigger text future Claude instances
-match against — it lists the trigger phrases (mostly Spanish) and the exact artifact the skill
-produces. When editing a skill's purpose or output, update `description` to match, since it's
-what determines whether the skill gets invoked at all.
+The frontmatter `description` is the text Claude matches to decide whether to activate the skill.
+It lists the trigger phrases (mostly Spanish) and the exact artifact produced. If you change a
+skill's purpose or output, update `description` too.
 
-## Skill groups and their coupling
+## 3. Skill catalog
 
-Most skills are independent, but the **IEC 62304 configuration-management line** (PID 6266) is
-a pipeline with a real dependency contract between skills — this is the one part of the repo
-that requires reading multiple skills together to understand:
+| Group | Skills |
+|---|---|
+| Software engineering / DDD | `elicitacion-rf` → `atributos-calidad` → `arquitectura-referencia` → `plan-cm` |
+| IEC 62304 configuration management | `contextualizacion-proyecto`, `iec62304-8-1-1-listado-items-configuracion`, `iec62304-8-1-2-inventario-soup`, `iec62304-8-1-3-linea-base-configuracion`, `gestion-cambios-iec62304-8-2`, `iec62304-salida-trazabilidad` |
+| Teaching / FIUNER | `despacho-hacienda`, `despacho-comision-ensenanza`, `cuestionario-multiple-choice` |
+| Personal content and brand | `escritura-valotto`, `marca-valotto`, `libro-solid-maquetacion` |
+| Apnea | `vigilancia-cientifica-apnea` |
 
-1. **`contextualizacion-proyecto`** is the shared entry layer. It creates
-   `contexto_<project-slug>.json` (via `scripts/gestionar_contexto.py`), reproducing the 6
-   sections of the original PID 6266 form. Every other clause skill in this group reads that
-   file instead of re-asking the same questions.
-2. **Clause skills** (`iec62304-8-1-1-listado-items-configuracion`,
-   `iec62304-8-1-2-inventario-soup`, `iec62304-8-1-3-linea-base-configuracion`,
-   `gestion-cambios-iec62304-8-2`) each require that a `contexto_*.json` already exists (passed
-   explicitly or found in the working directory) and refuse to proceed if risk classification
-   is still "Aún no definida". Each produces a generic tabular "evidence envelope" for its
-   subclause — it does **not** render the final artifact itself.
-3. **`iec62304-salida-trazabilidad`** is the shared output layer: it's the only skill that
-   turns those evidence envelopes into final artifacts (e.g. `.xlsx`) and updates the
-   project's traceability map across chapter 8.
-4. **`plan-cm`** generates the overall Configuration Management Plan, referencing this same
-   pipeline.
-5. **`gestion-cambios-iec62304-8-2`** additionally orchestrates 5 sub-modules over Jira for
-   change control (8.2.1–8.2.4); it was analyzed as the basis for a multi-agent redesign living
-   outside this repo, in `agentes-lab/02_proyectos/asistente_gestion_cambios/`.
+Most skills are independent. Two groups have real coupling:
 
-When modifying one skill in this chain, check whether the contract file format
-(`contexto_*.json`) or the evidence-envelope shape it hands off changed — other skills in the
-group depend on both.
+### IEC 62304 pipeline (PID 6266)
 
-The remaining skills are standalone, grouped by domain: software architecture/DDD
-(`arquitectura-referencia`, `atributos-calidad`, `elicitacion-rf`), teaching/FIUNER
-(`cuestionario-multiple-choice`, `despacho-hacienda`), and personal content/brand
-(`escritura-valotto`, `marca-valotto`, `libro-solid-maquetacion` — the latter shares palette
-and typography with `marca-valotto`, so check both when touching either).
+```
+contextualizacion-proyecto ──► contexto_<slug>.json
+                                      │
+        ┌─────────────────────────────┼──────────────────────────┐
+        ▼                             ▼                          ▼
+ 8-1-1 listado IC            8-1-2 inventario SOUP      8-1-3 línea base
+        │  (+ gestion-cambios 8-2, orchestrates 5 sub-modules over Jira)
+        └──────────────► evidence envelope (generic table) ◄─────┘
+                                      ▼
+                       iec62304-salida-trazabilidad
+                  (final .xlsx + chapter-8 traceability map)
+```
+
+1. `contextualizacion-proyecto` is the shared entry layer. It creates `contexto_<project-slug>.json`
+   (via `scripts/gestionar_contexto.py`), reproducing the 6 sections of the original PID 6266 form.
+2. Clause skills require an existing `contexto_*.json` (passed explicitly or found in the working
+   directory) and refuse to proceed while risk classification is "Aún no definida". Each produces an
+   evidence envelope; none renders the final artifact.
+3. `iec62304-salida-trazabilidad` is the only skill that turns envelopes into final artifacts and
+   updates the traceability map.
+4. `plan-cm` references the same pipeline from the Configuration Management Plan side.
+5. `gestion-cambios-iec62304-8-2` was the basis for a multi-agent redesign that lives outside this
+   repo, in `agentes-lab/02_proyectos/asistente_gestion_cambios/`.
+
+**Before changing any skill in this chain, check whether the `contexto_*.json` format or the
+evidence-envelope shape changed** — the other skills depend on both.
+
+### Brand coupling
+
+`marca-valotto` and `libro-solid-maquetacion` share palette and typography. Check both when
+touching either. `escritura-valotto` v1.1 also incorporates the brand's antifragility logic, so a
+change to the brand concept in `marca-valotto` may require a matching change there.
+
+## 4. Common tasks
+
+**Sync a changed skill from the environment**
+1. Copy the whole skill folder over `skills/<name>/`, not only `SKILL.md` (scripts, references and
+   assets can change too).
+2. Compare before overwriting: `diff -r` or per-file hashes, so you know what actually changed.
+3. Update the skill's `README.md` and the row in the root `README.md` if its purpose or output
+   changed.
+
+**Add a new skill**
+1. Create `skills/<kebab-case-name>/SKILL.md` with frontmatter `name` and `description`.
+2. Add a `README.md` modelled on an existing one (see `skills/plan-cm/README.md`: when it
+   activates, inputs, outputs, relation to other skills, files).
+3. Add it to the root `README.md` (group table and status count) and to the catalog above.
+
+**Verify the repo matches the environment**
+Hash every file under `skills/` (excluding `README.md` and `.DS_Store`) and compare against the
+installed skills. Expected differences: only the per-skill `README.md` files, which exist only here.
+
+## 5. Conventions
+
+- Skill names: kebab-case. Content and trigger phrases: Spanish (rioplatense voseo).
+- Keep `SKILL.md` focused; push long material into `reference/` or `references/`.
+- Commit prefixes: `feat:` (new skill), `fix:`, `docs:`. Do not commit or push unless asked.
+- Never edit a skill here and assume it is live: say explicitly that it still needs to be copied
+  back to the running location.

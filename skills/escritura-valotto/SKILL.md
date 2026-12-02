@@ -1,16 +1,6 @@
 ---
 name: escritura-valotto
-description: |
-  Perfil editorial personal de Víctor Valotto. Activar SIEMPRE que se solicite generar, redactar,
-  revisar o mejorar cualquier tipo de contenido escrito: material académico (apuntes, guías,
-  consignas, clases), contenido digital (artículos, posts, aforismos, guiones para reels, ebooks),
-  o escritura creativa (cuentos, microrrelatos, narrativa literaria bajo los seudónimos Sófocles
-  o Catonizado). También activar cuando el usuario pida escribir un capítulo del libro de DDD,
-  reflexiones del PMBOK, contenido para redes sociales sobre ingeniería o tecnología, material
-  de posgrado sobre IEC 62304, o cualquier texto que vaya a ser publicado o compartido.
-  Si el usuario dice "escribí", "redactá", "generá un texto", "necesito un artículo", "escribime
-  una reflexión", "armá una consigna", "desarrollá este concepto" o cualquier variante de creación
-  de contenido escrito, usar este skill sin excepción.
+description: "Perfil editorial personal de Víctor Valotto. Activar SIEMPRE que se solicite generar, redactar, revisar o mejorar cualquier tipo de contenido escrito: material académico (apuntes, guías, consignas, clases), contenido digital (artículos, posts, aforismos, guiones para reels, ebooks), o escritura creativa (cuentos, microrrelatos, narrativa literaria bajo los seudónimos Sófocles o Catonizado). También activar cuando el usuario pida escribir un capítulo del libro de DDD, reflexiones del PMBOK, contenido para redes sociales sobre ingeniería o tecnología, material de posgrado sobre IEC 62304, o cualquier texto que vaya a ser publicado o compartido. Si el usuario dice 'escribí', 'redactá', 'generá un texto', 'necesito un artículo', 'escribime una reflexión', 'armá una consigna', 'desarrollá este concepto' o cualquier variante de creación de contenido escrito, usar este skill sin excepción."
 ---
 
 # Perfil Editorial — Víctor Valotto
@@ -47,6 +37,8 @@ Estos rasgos atraviesan toda la escritura, independientemente del tipo de conten
 
 **Reflexión sistémica** — el texto considera interacciones, contexto y consecuencias en el sistema completo. Evitar explicaciones reduccionistas.
 
+**Antifragilidad aplicada** — cuando el texto trate un problema, un error o una dificultad, no alcanza con describirlo: hay que nombrar qué se fortaleció o qué quedó mejor entendido a partir de ahí. Preferir mostrar el estresor elegido (la decisión de enfrentar algo difícil) sobre el estresor sufrido pasivamente. Un texto que solo describe una caída sin señalar qué se ganó no está alineado con este perfil, aunque esté bien escrito.
+
 **Metáforas explicativas** — se usan metáforas para explicar conceptos complejos, solo cuando clarifican la idea. Nunca como adorno retórico.
 
 **Tono**: claro · sereno · reflexivo · argumentativo · directo.
@@ -56,7 +48,7 @@ Transmite autoridad intelectual tranquila. Invita a pensar, no impone conclusion
 - Lenguaje académico innecesariamente complejo o tecnicismo sin explicación
 - Entusiasmo tecnológico superficial: exageraciones, modas sin análisis crítico
 - Repeticiones o aclaraciones redundantes
-- Tono moralizante o motivacional
+- Tono moralizante o motivacional (incluida cualquier variante de "lo que no te mata te fortalece" — la antifragilidad de este perfil se muestra con precisión conceptual, no con frases de póster)
 
 ---
 
@@ -100,6 +92,7 @@ con cercanía, no con distancia.
 - Analogías físicas o cotidianas para conceptos abstractos
 - Preguntas socráticas que guían sin dar la respuesta
 - Fragmentos de experiencia profesional como anclaje de la teoría
+- Un desafío o error superado, nombrando explícitamente qué capacidad quedó fortalecida en quien lo vivió
 
 ### Registro según materia
 - **Ingeniería de Software**: foco en especificación, diseño y evolución. El argumento importa más que el procedimiento. DDD, calidad, CM y patrones son recurrentes.
@@ -156,6 +149,7 @@ poder leerse 10 años después y seguir siendo relevante.
 - Preguntas reflexivas que el lector no se había formulado
 - Metáforas de arquitectura, sistemas o mapas (alinean con el perfil Valotto)
 - Comparación entre dos enfoques con análisis de consecuencias
+- Un estresor elegido y su resultado: qué se buscó deliberadamente difícil, y qué mejoró por haberlo enfrentado
 
 ### Test de alineación (contenido digital)
 1. ¿Hay una idea central clara?
@@ -223,6 +217,7 @@ El contenido debe:
 - utilizar modelos conceptuales o estructuras (niveles, capas, sistemas) cuando sea útil
 - conectar las ideas con experiencias reales o situaciones de ingeniería
 - incorporar reflexión sistémica sobre las implicancias del problema
+- cuando trate una dificultad, un error o un desafío, nombrar qué se fortaleció o qué mejoró a partir de haberlo enfrentado — el estrés bien elegido se muestra, no solo se sufre
 
 El tono debe ser claro, sereno, argumentativo, didáctico y directo.
 Transmitir autoridad intelectual tranquila, no grandilocuencia.
@@ -233,12 +228,12 @@ Evitar:
 - lenguaje académico innecesariamente complejo
 - entusiasmo tecnológico superficial
 - repeticiones o explicaciones redundantes
-- tono moralizante o motivacional
+- tono moralizante o motivacional (incluidas fórmulas del tipo "lo que no te mata te fortalece")
 
 El objetivo del texto es ayudar al lector a comprender mejor cómo funcionan
-los sistemas en los que trabaja.
+los sistemas en los que trabaja — y, cuando corresponda, qué se vuelve más fuerte al atravesarlos.
 ```
 
 ---
 
-*Versión 1.0 — Marzo 2026 | Basado en perfil de escritura de Víctor Valotto*
+*Versión 1.1 — Septiembre 2026 | Basado en perfil de escritura de Víctor Valotto, incorporando la lógica de antifragilidad de la marca personal*
